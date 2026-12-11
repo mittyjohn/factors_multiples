@@ -363,6 +363,7 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 /* module card subtopics: on hover each one takes its topic color with the same thin black outline */
 .card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s;-webkit-text-stroke:2.5px transparent;paint-order:stroke fill}
 .card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000}
+.fq{line-height:1.6}.fq .mf{line-height:1}
 </style>
 </head>
 <body>
@@ -401,11 +402,11 @@ const EQ='<span class="mf">=</span>', MUL='<span class="mf">×</span>';
 const FR=(n,d)=>`<span class="fr"><span>${n}</span><span>${d}</span></span>`;
 const U=`${cA} and ${cB} are two unknown whole numbers.`;
 // formula questions: f = what to find ('lcm' | 'gcf' | 'prod'); p = a×b, g = GCF, l = LCM; sp = spelled-out names (pre-quiz)
+// each piece of information gets its own line (line breaks, so the spacing matches ordinary question text)
 const FQ=(f,v,sp,hint)=>{ const Gn=sp?`the ${GW}`:G, Ln=sp?`the ${LW}`:L, ab=AB;
-  const text = f==='lcm' ? `${U} ${ab} ${EQ} ${v.p}. ${sp?'The '+GW+' is '+v.g:G+' '+EQ+' '+v.g}. What is ${Ln}?`
-             : f==='gcf' ? `${U} ${ab} ${EQ} ${v.p}. ${sp?'The '+LW+' is '+v.l:L+' '+EQ+' '+v.l}. What is ${Gn}?`
-             : `${U} ${sp?'The '+GW+' is '+v.g:G+' '+EQ+' '+v.g}. ${sp?'The '+LW+' is '+v.l:L+' '+EQ+' '+v.l}. What is ${ab}?`;
-  return {text, f, v, ans: f==='lcm' ? v.p/v.g : f==='gcf' ? v.p/v.l : v.g*v.l, hint}; };
+  const P = `${ab} ${EQ} ${v.p}.`, Gs = sp ? `The ${GW} is ${v.g}.` : `${G} ${EQ} ${v.g}.`, Ls = sp ? `The ${LW} is ${v.l}.` : `${L} ${EQ} ${v.l}.`;
+  const lines = f==='lcm' ? [U, P, Gs, `What is ${Ln}?`] : f==='gcf' ? [U, P, Ls, `What is ${Gn}?`] : [U, Gs, Ls, `What is ${ab}?`];
+  return {text: `<span class="fq">${lines.join('<br>')}</span>`, f, v, ans: f==='lcm' ? v.p/v.g : f==='gcf' ? v.p/v.l : v.g*v.l, hint}; };
 // rectangle questions: multiple choice, with the rectangle drawn on a grid like the tile game
 const RQ=(h,w)=>({t:'rect',h,w});
 const PAGES = {
