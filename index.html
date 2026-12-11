@@ -364,6 +364,8 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 .card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s,background .25s,border-color .25s,transform .25s,box-shadow .25s;-webkit-text-stroke:3px transparent;paint-order:stroke fill}
 .card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000;border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#11141a);box-shadow:0 0 0 1px var(--c),0 0 6px color-mix(in srgb,var(--c) 18%,transparent);transform:translateY(-2px)}
 .fq{line-height:1.6}.fq .mf{line-height:1}
+.q.need{border-color:#E6194B!important;box-shadow:0 0 0 2px #E6194B!important}
+#subm{text-align:center}
 </style>
 </head>
 <body>
@@ -546,7 +548,7 @@ function quizView(id){
   crumb.textContent = '';
   if (!unlocked(id)) { app.innerHTML = `<h2>${pg.title}</h2><p class="lead">${IC.lock}Locked: ${pg.lockMsg}</p><div class="actions"><a class="btn" href="#/">Back to home</a></div>`; return; }
   const draw = () => {
-    app.innerHTML = `<h2>${pg.title}</h2><p class="lead">${pg.intro}</p><p class="msg" id="res" role="status">${P[id]?`Last score: ${P[id+'_s']} of ${n}`:''}</p><div id="qs"></div><div class="actions" id="fin"><button id="sub">Submit answers</button></div>`;
+    app.innerHTML = `<h2>${pg.title}</h2><p class="lead">${pg.intro}</p><p class="msg" id="res" role="status">${P[id]?`Last score: ${P[id+'_s']} of ${n}`:''}</p><div id="qs"></div><p class="msg" id="subm" role="alert"></p><div class="actions" id="fin"><button id="sub">Submit answers</button></div>`;
     const qs = app.querySelector('#qs');
     items.forEach((q,i) => { const d = document.createElement('div'); d.className = 'q';
       d.innerHTML = `<h3>${i+1}. ${qName(q,pg.spell)}</h3><div class="row">${answerHTML(q,'Answer to question '+(i+1))}${pg.idk?`<button type="button" class="alt idk" aria-pressed="false">I don't know</button>`:''}</div><p class="msg"></p>`; qs.appendChild(d);
@@ -554,7 +556,21 @@ function quizView(id){
       if (ik) ik.onclick = () => { const on = ik.getAttribute('aria-pressed') !== 'true'; ik.setAttribute('aria-pressed', on); d.classList.toggle('idkq', on);
         d.querySelectorAll('input').forEach(x => { x.disabled = on; if (on && x.type === 'radio') x.checked = false; }); if (on && inp) inp.value = ''; m.textContent = ''; };
       if (inp) guard(inp, q.t==='fac', t => { m.className = 'msg'; m.textContent = t; }); });
+    // every question needs an answer or "I don't know" before the quiz can be submitted
+    const missing = () => [...qs.querySelectorAll('.q')].filter((d,i) => { const ik = d.querySelector('.idk');
+      if (ik && ik.getAttribute('aria-pressed') === 'true') return false; return !tidy(answerOf(d), items[i].t === 'fac'); });
+    qs.addEventListener('input', e => { const d = e.target.closest('.q'); if (d) d.classList.remove('need'); });
+    qs.addEventListener('change', e => { const d = e.target.closest('.q'); if (d) d.classList.remove('need'); });
+    qs.addEventListener('click', e => { const d = e.target.closest('.idk') && e.target.closest('.q'); if (d) d.classList.remove('need'); });
     app.querySelector('#sub').onclick = () => {
+      const miss = missing(), sm = app.querySelector('#subm');
+      qs.querySelectorAll('.q').forEach(d => d.classList.toggle('need', miss.includes(d)));
+      if (miss.length) {
+        sm.innerHTML = `<span class="bad">${miss.length} question${miss.length>1?'s are':' is'} still blank. Answer ${miss.length>1?'them':'it'}${pg.idk?' or choose “I don’t know”':''} to submit.</span>`;
+        miss[0].scrollIntoView({behavior:'smooth', block:'center'}); const f = miss[0].querySelector('input.ans, input[type=radio]'); if (f) setTimeout(() => f.focus({preventScroll:true}), 400);
+        return;
+      }
+      sm.textContent = '';
       let score = 0;
       qs.querySelectorAll('.q').forEach((d,i) => { const m = d.querySelector('.msg'), ik = d.querySelector('.idk');
         d.querySelectorAll('input').forEach(x => x.disabled = true); if (ik) ik.disabled = true;
