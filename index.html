@@ -559,7 +559,7 @@ function quizView(id){
       qs.querySelectorAll('.q').forEach((d,i) => { const m = d.querySelector('.msg'), ik = d.querySelector('.idk');
         d.querySelectorAll('input').forEach(x => x.disabled = true); if (ik) ik.disabled = true;
         if (ik && ik.getAttribute('aria-pressed') === 'true') { d.classList.add('skip'); m.className = 'msg meh'; m.textContent = id === 'pre' ? "That's okay! You'll learn how to do this in the lessons." : "That's okay! Look back at the lessons to review this one."; return; }
-        const raw = answerOf(d);
+        tidyBox(d, items[i]); const raw = answerOf(d);
         if (!String(raw).trim()) { d.classList.add('no'); m.className = 'msg bad'; m.textContent = '✗ No answer given.'; return; }
         const r = grade(items[i], raw), ok = r.ok;
         d.classList.add(ok?'ok':'no'); m.className = 'msg ' + (ok?'good':'bad'); m.textContent = (ok ? '✓ ' : '✗ ') + r.text; if (ok) score++; });
@@ -981,7 +981,7 @@ function chartPage(id,pg){
   app.querySelector('#ck').onclick=()=>{
     let good=0;
     ins.forEach(i=>{ if(i.disabled){ good++; return; }
-      const v=i.value.trim(), ok=v!=='' && +v===want[+i.dataset.r][+i.dataset.c];
+      i.value=tidy(i.value,false); const v=i.value, ok=v!=='' && +v===want[+i.dataset.r][+i.dataset.c];
       i.classList.toggle('ok',ok); i.classList.toggle('bad',!ok&&v!==''); if(ok){ i.disabled=true; good++; } });
     if(good===ins.length){ cm.innerHTML='<span class="good">All correct! Do you notice a pattern? Watch for it in the next video.</span>'; finish(); }
     else cm.innerHTML=`<span class="bad">${good} of ${ins.length} correct.${app.querySelector('.vin.bad')?' Fix the red ones and check again.':''}</span>`;
@@ -1008,7 +1008,7 @@ function questionPage(id,pg){
       if (hb) hb.onclick = () => { const h = d.querySelector('.hint'); h.hidden = !h.hidden; hb.textContent = h.hidden ? 'Show hint' : 'Hide hint'; };
       const check = () => {
         if (d.classList.contains('ok')) return;
-        const r = grade(q, answerOf(d));
+        tidyBox(d, q); const r = grade(q, answerOf(d));
         msg.className = 'msg ' + (r.ok ? 'good' : 'bad'); msg.textContent = r.text;
         if (r.ok) { d.classList.add('ok'); d.querySelectorAll('input').forEach(x => x.disabled = true); if (++ok === total) { P[id] = 1; save(); setBar(id, 1); fin.innerHTML = nextLink(id); } }
       };
@@ -1126,6 +1126,9 @@ function answerHTML(q, label){
   return `<input class="ans" aria-label="${label}" autocomplete="off" ${q.t==='fac'?'placeholder="e.g. 1, 2, 3" maxlength="80"':'inputmode="numeric" maxlength="7"'}>`;
 }
 const answerOf = d => { const r = d.querySelector('input[type=radio]:checked'); return r ? r.value : d.querySelector('input.ans')?.value ?? ''; };
+const tidy = (raw, listOK) => { const t = String(raw||'').split(/[\s,]+/).filter(Boolean).map(x => x.replace(/^0+(?=\d)/, ''));
+  return t.join(listOK ? ', ' : ' '); };
+const tidyBox = (d, q) => { const i = d.querySelector('input.ans'); if (i) i.value = tidy(i.value, q.t === 'fac'); };
 // only digits (and, for lists, commas and spaces) can be typed or pasted; anything else is blocked with a gentle note
 function guard(inp, listOK, say){
   const bad = listOK ? /[^\d,\s]/ : /[^\d\s]/;
@@ -1133,7 +1136,11 @@ function guard(inp, listOK, say){
     const t = e.data ?? (e.dataTransfer && e.dataTransfer.getData('text')) ?? '';
     if (t && bad.test(t)) { e.preventDefault(); if (say) say(listOK ? 'Use only numbers and commas, please.' : 'Type just one whole number (digits only).'); inp.classList.remove('nope'); void inp.offsetWidth; inp.classList.add('nope'); }
   });
-  inp.addEventListener('input', () => { const c = inp.value.replace(listOK ? /[^\d,\s]/g : /[^\d\s]/g, ''); if (c !== inp.value) inp.value = c; });
+  inp.addEventListener('input', () => {
+    let c = inp.value.replace(listOK ? /[^\d,\s]/g : /[^\d\s]/g, '');
+    if (listOK) c = c.replace(/^[\s,]*,/, '').replace(/,(\s*,)+/g, ',');    // at most one comma between numbers, none before the first
+    if (c !== inp.value) { const at = inp.selectionStart - (inp.value.length - c.length); inp.value = c; try { inp.setSelectionRange(at, at); } catch(e) {} }
+  });
 }
 if (DEMO) document.getElementById('demo').textContent = 'Demo mode: all pages are unlocked and Skip buttons are shown.';
 document.getElementById('reset').onclick = () => { P = {}; save(); route(); };
