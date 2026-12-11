@@ -769,7 +769,7 @@ function tiles(el,done,cfg){
   // rects are [height, width]: height blue, width green (as in the videos)
   const rects=cfg.rects, max=cfg.max, multi=rects.length>1, VW=640, VH=420, solved=new Map(); // rectangle -> biggest tile found
   let ri=0, sz=1, tok=0, fin=false, tl, sv, pv, tm, curPick=null;
-  const TILE_MS=380, TOTAL_MS=7000;          // max delay between tiles / max total fill time (tiles fade in over ~0.5s)
+  const FILL_MS=4000;          // Autofill always takes this long, whatever the tile size (tiles fade in over ~0.5s)
   const B='#6FA8FF', G='#009E73';
   // tile colors run from the videos' factor yellow (2x2) to their GCF orange (4x4 and up), like the videos
   const col=n=>{ if(n===1) return '#fff'; if(n>=4) return '#FF7F0E'; const t=(n-2)/2,a=[242,225,92],b=[255,127,14]; return 'rgb('+a.map((v,i)=>Math.round(v+(b[i]-v)*t)).join()+')'; };
@@ -934,7 +934,7 @@ function tiles(el,done,cfg){
     el.querySelector('#af').onclick=()=>{
       const my=++tok, n=sz, rows=Math.ceil(H/n), cols=Math.ceil(W/n), list=[]; tl.innerHTML=''; placed=[]; tm.textContent='';
       for(let r=0;r<rows;r++) for(let c=0;c<cols;c++) list.push([r*n,c*n]);
-      const d=Math.max(50,Math.min(TILE_MS,TOTAL_MS/list.length)); let k=0, ended=false;
+      const d=FILL_MS/list.length; let k=0, ended=false;   // same total time for 1×1 tiles and big tiles
       const go=()=>{
         if(my!==tok) return;
         if(k<list.length){ const [r,c]=list[k++]; addTile(r,c,n,true); setTimeout(go,d); return; }
