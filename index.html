@@ -362,7 +362,7 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 
 /* module card subtopics: on hover each one takes its topic color with the same thin black outline */
 .card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s,background .25s,border-color .25s,transform .25s,box-shadow .25s;-webkit-text-stroke:3px transparent;paint-order:stroke fill}
-.card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000;border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#11141a);box-shadow:0 0 0 1px var(--c),0 0 14px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-2px)}
+.card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000;border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#11141a);box-shadow:0 0 0 1px var(--c),0 0 6px color-mix(in srgb,var(--c) 18%,transparent);transform:translateY(-2px)}
 .fq{line-height:1.6}.fq .mf{line-height:1}
 </style>
 </head>
@@ -435,20 +435,20 @@ const PAGES = {
       FQ('prod',{g:2,l:12},false,`If: ${L} ${EQ} ${FR(AXB,G)}, then ${AB} ${EQ} ${G} ${MUL} ${L}`),
       FQ('prod',{g:4,l:24})]}]}
 ,
-  pre:{title:'Pre-Quiz', quiz:true, spell:true, idk:true, desc:'A quick check of what you already know. No pressure: it is just a starting point.', intro:'Answer as many as you can. It is okay to not know them yet!', groups:[{items:[
+  pre:{title:'Pre-Quiz', quiz:true, spell:true, idk:true, desc:'A quick check of what you already know. No pressure!', intro:'Answer as many as you can. It is okay to not know them yet!', groups:[{items:[
     {t:'gcf',a:12,b:18},{t:'gcf',a:14,b:21},
     {t:'lcm',a:4,b:6},{t:'lcm',a:10,b:15},
     RQ(6,9),RQ(8,12),
     FQ('lcm',{p:36,g:3},true),FQ('gcf',{p:40,l:20},true)]}]},
-  post:{title:'Post-Quiz', quiz:true, idk:true, gate:()=>MODULES.every(m=>m.locked||m.flow.every(p=>P[p])), lockMsg:'Finish Module 1 and Module 2 to unlock.', desc:'Show what you learned in Modules 1 and 2.', intro:'Take your time and do your best.', groups:[{items:[
+  post:{title:'Post-Quiz', quiz:true, idk:true, gate:()=>MODULES.every(m=>m.flow.every(p=>P[p])), lockMsg:'Finish Module 1 and Module 2 to unlock.', desc:'Show what you learned in Modules 1 and 2.', intro:'Take your time and do your best.', groups:[{items:[
     {t:'gcf',a:9,b:12},{t:'gcf',a:12,b:16},{t:'gcf',a:15,b:20},
     {t:'lcm',a:3,b:4},{t:'lcm',a:4,b:10},{t:'lcm',a:6,b:8},
     RQ(4,6),RQ(9,12),RQ(10,15),
     FQ('lcm',{p:24,g:2}),FQ('gcf',{p:36,l:12}),FQ('prod',{g:3,l:15})]}]}
 };
 const MODULES = [
-  {id:'m1', short:'Module 1', title:'Module 1: Factors and Multiples', ttl:'Module 1: <span class="hy">Factors</span> and <span class="hp">Multiples</span>', desc:'Skip-count along number lines to discover factors, then find the GCF and LCM of two numbers.', flow:['v1','q1','v2','q2','v3','q3'], color:'#F2E15C', icon:'factors', topics:[['factors','Factors','#F2E15C'],['gcf','GCF','#FF7F0E'],['lcm','LCM','#9D4EDD']]},
-  {id:'m2', short:'Module 2', title:'Module 2: Tiles and Formulas', ttl:'Module 2: <span class="ho">Tiles</span> and <span class="hv">Formulas</span>', desc:'Tile rectangles and compare LCM, GCF, and products to uncover the magic formula that links them.', flow:['m2v1','m2v2','m2q2','m2v3','m2q3'], color:'#FF7F0E', icon:'tiles', topics:[['tiles','Tiling','#FF7F0E'],['vismult','Common Multiples','#FFAABB'],['pattern','Patterns','#6FA8FF'],['formula','Magic Formula','#29EAFF']]}
+  {id:'m1', short:'Module 1', unlock:'Take the Pre-Quiz to unlock.', title:'Module 1: Factors and Multiples', ttl:'Module 1: <span class="hy">Factors</span> and <span class="hp">Multiples</span>', desc:'Skip-count along number lines to discover factors, then find the GCF and LCM of two numbers.', flow:['v1','q1','v2','q2','v3','q3'], color:'#F2E15C', icon:'factors', topics:[['factors','Factors','#F2E15C'],['gcf','GCF','#FF7F0E'],['lcm','LCM','#9D4EDD']]},
+  {id:'m2', short:'Module 2', unlock:'Finish Module 1 to unlock.', title:'Module 2: Tiles and Formulas', ttl:'Module 2: <span class="ho">Tiles</span> and <span class="hv">Formulas</span>', desc:'Tile rectangles and compare LCM, GCF, and products to uncover the magic formula that links them.', flow:['m2v1','m2v2','m2q2','m2v3','m2q3'], color:'#FF7F0E', icon:'tiles', topics:[['tiles','Tiling','#FF7F0E'],['vismult','Common Multiples','#FFAABB'],['pattern','Patterns','#6FA8FF'],['formula','Magic Formula','#9D4EDD']]}
 ];
 // =============================================================================
 const pn = document.getElementById('pn'), app = document.getElementById('app'), crumb = document.getElementById('crumb');
@@ -460,7 +460,11 @@ Object.keys(PAGES).filter(k => PAGES[k].quiz).forEach(id => { const n = PAGES[id
 const factors = n => [...Array(n)].map((_,i)=>i+1).filter(i=>n%i===0);
 const gcd = (a,b) => b ? gcd(b,a%b) : a, lcm = (a,b) => a*b/gcd(a,b);
 const mults = (n,max) => { const r=[]; for(let m=n;m<=max;m+=n) r.push(m); return r; };
-const unlocked = id => DEMO || (PAGES[id].gate ? PAGES[id].gate() : !PAGES[id].needs || P[PAGES[id].needs]);
+// one step at a time: pre-quiz first, then every item of Module 1 in order, then Module 2 in order, then the post-quiz
+const prevOf = id => { const m = modOf(id); if (!m) return null; const i = m.flow.indexOf(id); if (i > 0) return m.flow[i-1];
+  const mi = MODULES.indexOf(m); return mi > 0 ? MODULES[mi-1].flow[MODULES[mi-1].flow.length-1] : 'pre'; };
+const unlocked = id => DEMO || (PAGES[id].gate ? PAGES[id].gate() : !prevOf(id) || !!P[prevOf(id)]);
+const modLocked = m => !unlocked(m.flow[0]);
 const modOf = id => MODULES.find(m => m.flow && m.flow.includes(id));
 const units = id => PAGES[id].steps ? PAGES[id].steps.length : 1;
 const barHTML = id => { const n = modOf(id).short; return `<div class="bar"><div class="top"><span>${n} Progress</span><span id="pct"></span></div><div class="track" id="track" role="progressbar" aria-label="${n} progress" aria-valuemin="0" aria-valuemax="100"><div class="fill" id="fill"></div></div></div>`; };
@@ -497,7 +501,7 @@ const TI = (() => {
 // Single source of truth for percent complete (same formula the in-lesson bar uses)
 const prog = (m, cur, inPage=0) => { const t = m.flow.reduce((n,p)=>n+units(p),0), d = m.flow.reduce((n,p)=>n+(P[p] ? units(p) : p===cur ? inPage : 0),0); return Math.round(d/t*100); };
 const mini = (pct,label) => `<div class="track sm" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="fill${pct===100?' full':''}" style="width:${pct}%"></div></div>`;
-function nextUp(){ for (const m of MODULES) { if (m.locked) continue; const id = m.flow.find(p => !P[p] && unlocked(p)); if (id) return {m,id}; } return null; }
+function nextUp(){ for (const m of MODULES) { if (modLocked(m)) continue; const id = m.flow.find(p => !P[p] && unlocked(p)); if (id) return {m,id}; } return null; }
 function setBar(id, inPage){
   const pct = prog(modOf(id), id, inPage);
   document.getElementById('fill').style.width = pct+'%';
@@ -509,7 +513,7 @@ function route(){
   const h = location.hash.replace('#/','').split('/');
   if (PAGES[h[0]] && PAGES[h[0]].quiz) { window.scrollTo(0,0); app.classList.remove('wide','stage'); pn.innerHTML = ''; return quizView(h[0]); }
   window.scrollTo(0,0); app.classList.remove('wide','stage'); pn.innerHTML = '';
-  const m = MODULES.find(x => x.id===h[0] && !x.locked);
+  const m = MODULES.find(x => x.id===h[0] && !modLocked(x));
   if (m && h[1] && m.flow.includes(h[1])) return page(h[1]);
   if (m) return moduleView(m);
   home();
@@ -527,7 +531,7 @@ function home(){
   };
   const modCard = (m,i) => {
     const ic = `<span class="ic big">${TI[m.icon]}</span>`, tps = `<div class="topics">${(m.topics||[]).map(([k,t,c])=>`<span class="tp" style="--c:${c}">${TI[k]}${t}</span>`).join('')}</div>`;
-    if (m.locked) return `<div class="card locked" style="--c:${m.color}" role="group" aria-label="${m.title} (locked)">${ic}<div><h3>${m.title}</h3><p>${m.desc}</p><p class="st"><span>${IC.lock}Locked: ${m.unlock||'Finish the previous module to unlock.'}</span></p></div></div>`;
+    if (modLocked(m)) return `<div class="card locked" style="--c:${m.color}" role="group" aria-label="${m.title} (locked)">${ic}<div><h3>${m.title}</h3><p>${m.desc}</p><p class="st"><span>${IC.lock}Locked: ${m.unlock||'Finish the previous module to unlock.'}</span></p></div></div>`;
     const pct = prog(m), n = m.flow.filter(p=>P[p]).length, nid = m.flow.find(p => !P[p] && unlocked(p));
     const part = nid && (m.sections||[]).find(x => x.ids.includes(nid));
     const st = pct===100 ? `<span class="good-t">${IC.check}Complete</span>` : `<span>${n ? `In progress &middot; ${n} of ${m.flow.length} lessons` : `Not started &middot; ${m.flow.length} lessons`}</span>`;
@@ -573,7 +577,7 @@ function moduleView(m){
   const row = id => {
     const pg = PAGES[id], ok = unlocked(id), q = !pg.steps;
     const st = P[id] ? `${IC.check}Complete` : !ok ? `${IC.lock}Locked` : id===up ? 'Up next' : '';
-    const sub = q && pg.needs && !ok ? '<small>Locked: watch the video first</small>' : '';
+    const sub = !ok && prevOf(id) ? `<small>Locked: finish ${PAGES[prevOf(id)].title} first</small>` : '';
     const cls = 'item' + (q?' q':'') + (!ok ? ' locked' : P[id] ? ' done' : id===up ? ' next' : '');
     const kind = pg.kind2 || (q ? 'Practice' : 'Video');
     const inner = `${TI[pg.icon]||IC.video}<span class="t"><small class="k">${kind}</small>${pg.title}${sub}</span><span class="s">${st}</span>`;
@@ -594,12 +598,14 @@ function page(id){
   pn.innerHTML = lessonNav(id);
   app.classList.add('stage');
   if (!unlocked(id)) {
-    app.innerHTML = `<h2>${pg.title}</h2><p class="lead">This page is locked. Finish the video first.</p><div class="actions"><a href="#/${m.id}/${pg.needs}"><button>Go to the video</button></a></div>`;
+    const pv = prevOf(id), pm = modOf(pv);
+    app.innerHTML = `<h2>${pg.title}</h2><p class="lead">This page is locked. Finish <b>${PAGES[pv].title}</b> first.</p><div class="actions"><a href="#/${pm ? pm.id+'/'+pv : pv}"><button>Go to ${PAGES[pv].title}</button></a></div>`;
     return;
   }
   pg.kind === 'chart' ? chartPage(id,pg) : pg.steps ? videoPage(id,pg) : questionPage(id,pg);
 }
-const afterMod = m => { const nm = MODULES[MODULES.indexOf(m)+1]; return nm && !nm.locked ? `<a class="btn go" href="#/${nm.id}">Go to ${nm.short} &rarr;</a>` : `<a class="btn go" href="#/post">Take the Post-Quiz &rarr;</a>`; };
+// finishing a module: back home to see progress (Module 2 is unlocked there); after the last module, the post-quiz
+const afterMod = m => MODULES[MODULES.indexOf(m)+1] ? `<a class="btn go" href="#/">Back to home to see your progress &rarr;</a>` : `<a class="btn go" href="#/post">Take the Post-Quiz &rarr;</a>`;
 function nextLink(id){
   const m = modOf(id), n = m.flow[m.flow.indexOf(id)+1];
   return `<p class="cdone" role="status">${IC.check}Lesson complete</p><br>` + (n ? `<a class="btn" href="#/${m.id}/${n}">Next: ${PAGES[n].title} &rarr;</a>` : afterMod(m) + ` <a class="btn alt" href="#/${m.id}">${m.short} overview</a>`);
