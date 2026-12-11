@@ -440,12 +440,10 @@ const PAGES = {
   pre:{title:'Pre-Quiz', quiz:true, spell:true, idk:true, desc:'A quick check of what you already know. No pressure!', intro:'Answer as many as you can. It is okay to not know them yet!', groups:[{items:[
     {t:'gcf',a:12,b:18},{t:'gcf',a:14,b:21},
     {t:'lcm',a:4,b:6},{t:'lcm',a:10,b:15},
-    RQ(6,9),RQ(8,12),
     FQ('lcm',{p:36,g:3},true),FQ('gcf',{p:40,l:20},true)]}]},
   post:{title:'Post-Quiz', quiz:true, idk:true, gate:()=>MODULES.every(m=>m.flow.every(p=>P[p])), lockMsg:'Finish Module 1 and Module 2 to unlock.', desc:'Show what you learned in Modules 1 and 2.', intro:'Take your time and do your best.', groups:[{items:[
     {t:'gcf',a:9,b:12},{t:'gcf',a:12,b:16},{t:'gcf',a:15,b:20},
     {t:'lcm',a:3,b:4},{t:'lcm',a:4,b:10},{t:'lcm',a:6,b:8},
-    RQ(4,6),RQ(9,12),RQ(10,15),
     FQ('lcm',{p:24,g:2}),FQ('gcf',{p:36,l:12}),FQ('prod',{g:3,l:15})]}]}
 };
 const MODULES = [
