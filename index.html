@@ -359,6 +359,10 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 .card.lk:hover h3 .hy{color:var(--yellow)}.card.lk:hover h3 .hp{color:var(--pink)}
 .card.lk:hover h3 .ho{color:var(--orange)}.card.lk:hover h3 .hv{color:var(--purple)}
 .q .msg{text-align:left}
+
+/* module card subtopics: on hover each one takes its topic color with the same thin black outline */
+.card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s;-webkit-text-stroke:2.5px transparent;paint-order:stroke fill}
+.card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000}
 </style>
 </head>
 <body>
@@ -374,7 +378,7 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 <footer><div id="demo" style="color:var(--dim);font-size:14px;margin-bottom:6px"></div><button id="reset">Reset progress</button></footer>
 <script>
 // ===================== CONFIG: edit video filenames here =====================
-const DEMO = true;   // true = everything unlocked + Skip buttons (for demos). Set to false for students.
+const DEMO = false;   // true = everything unlocked + Skip buttons (for demos). Set to false for students.
 // The website (this index.html) lives in C:\Users\mitch\OneDrive\Desktop\ET_Project
 // and the videos in the "Narrated Video Files" folder next to it.
 // Filenames must match exactly (including capital letters).
