@@ -361,8 +361,8 @@ header h1 a.ttl:hover .tmu{color:var(--pink)}
 .q .msg{text-align:left}
 
 /* module card subtopics: on hover each one takes its topic color with the same thin black outline */
-.card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s;-webkit-text-stroke:2.5px transparent;paint-order:stroke fill}
-.card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000}
+.card.lk .tp{transition:color .25s,-webkit-text-stroke-color .25s,background .25s,border-color .25s,transform .25s,box-shadow .25s;-webkit-text-stroke:3px transparent;paint-order:stroke fill}
+.card.lk:hover .tp{color:var(--c);-webkit-text-stroke-color:#000;border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#11141a);box-shadow:0 0 0 1px var(--c),0 0 14px color-mix(in srgb,var(--c) 35%,transparent);transform:translateY(-2px)}
 .fq{line-height:1.6}.fq .mf{line-height:1}
 </style>
 </head>
