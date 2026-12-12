@@ -1075,13 +1075,15 @@ function grade(q,raw){
   }
   if (v === l) return {ok:true,text:`Correct! LCM(${a}, ${b}) = ${v}.`};
   const hi = Math.max(a,b), lo = Math.min(a,b);
-  if (v === 0) return {ok:false,text:`0 doesn't count. Skip-count by ${hi} (${hi}, ${2*hi}, ...) and stop at the first one that ${lo} goes into.`};
+  // when the multiple lists are on screen, point the student at them instead of asking them to skip-count
+  const seek = `Look carefully at both lists and find the smallest number that appears on both.`;
+  if (v === 0) return {ok:false,text:`0 doesn't count. ${q.shown ? seek : `Skip-count by ${hi} (${hi}, ${2*hi}, ...) and stop at the first one that ${lo} goes into.`}`};
   if (v === g) return {ok:false,text:`That's the GCF! The LCM is the smallest number that both ${a} and ${b} go into.`};
-  if (v < hi) return {ok:false,text:`${v} is smaller than ${hi}, so it can't be a multiple of ${hi}. Skip-count by ${hi} and stop at the first one that ${lo} goes into.`};
-  if (v%a===0 && v%b===0) return {ok:false,text:`${v} is a common multiple, but there's a smaller one. Skip-count by ${hi} and stop at the first number that ${lo} goes into evenly.`};
+  if (v < hi) return {ok:false,text:`${v} is smaller than ${hi}, so it can't be a multiple of ${hi}. ${q.shown ? seek : `Skip-count by ${hi} and stop at the first one that ${lo} goes into.`}`};
+  if (v%a===0 && v%b===0) return {ok:false,text:`${v} is a common multiple, but there's a smaller one. ${q.shown ? seek : `Skip-count by ${hi} and stop at the first number that ${lo} goes into evenly.`}`};
   if (v%a===0 || v%b===0) { const [y,n] = v%a===0 ? [a,b] : [b,a];
-    return {ok:false,text:`${v} is a multiple of ${y}, but ${n} doesn't go into it evenly. Keep skip-counting by ${hi} and check each number.`}; }
-  return {ok:false,text:`${v} isn't a multiple of ${a} or ${b}. Skip-count by each number and look for the first one on both lists.`};
+    return {ok:false,text:`${v} is a multiple of ${y}, but ${n} doesn't go into it evenly. ${q.shown ? seek : `Keep skip-counting by ${hi} and check each number.`}`}; }
+  return {ok:false,text:`${v} isn't a multiple of ${a} or ${b}. ${q.shown ? seek : 'Skip-count by each number and look for the first one on both lists.'}`};
 }
 const list = xs => xs.length < 2 ? String(xs[0]) : xs.slice(0,-1).join(', ') + ' and ' + xs[xs.length-1];
 // formula questions: notice a multiply/divide mix-up and point to the right step
