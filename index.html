@@ -1022,7 +1022,7 @@ function questionPage(id,pg){
       if (hb) hb.onclick = () => { const h = d.querySelector('.hint'); h.hidden = !h.hidden; hb.textContent = h.hidden ? 'Show hint' : 'Hide hint'; };
       const check = () => {
         if (d.classList.contains('ok')) return;
-        tidyBox(d, q); const r = grade(q, answerOf(d));
+        tidyBox(d, q); const r = grade(g.lists ? {...q, shown:true} : q, answerOf(d));   // shown: the factor/multiple lists are on screen
         msg.className = 'msg ' + (r.ok ? 'good' : 'bad'); msg.textContent = r.text;
         if (r.ok) { d.classList.add('ok'); d.querySelectorAll('input').forEach(x => x.disabled = true); if (++ok === total) { P[id] = 1; save(); setBar(id, 1); fin.innerHTML = nextLink(id); } }
       };
@@ -1063,13 +1063,15 @@ function grade(q,raw){
   const v = nums[0], { a, b } = q, g = gcd(a,b), l = lcm(a,b);
   if (q.t === 'gcf') {
     if (v === g) return {ok:true,text:`Correct! GCF(${a}, ${b}) = ${v}.`};
-    if (v === 0) return {ok:false,text:`0 can't be a factor. List the factors of ${a} and of ${b}, then find the biggest one on both lists.`};
+    // when the factor lists are on screen, point the student at them instead of asking them to list factors
+    const look = `Look carefully at both lists and find the largest number that appears on both.`;
+    if (v === 0) return {ok:false,text: q.shown ? `0 can't be a factor. ${look}` : `0 can't be a factor. List the factors of ${a} and of ${b}, then find the biggest one on both lists.`};
     if (v === l) return {ok:false,text:`That's the LCM! The GCF is the biggest number that goes evenly into both ${a} and ${b}.`};
     if (v > Math.min(a,b)) return {ok:false,text:`${v} is bigger than ${Math.min(a,b)}, so it can't be a factor of ${Math.min(a,b)}. The GCF is never bigger than the smaller number.`};
-    if (a%v===0 && b%v===0) return {ok:false,text:`${v} goes into both, but there's a bigger common factor. List the factors of ${a} and ${b} and find the biggest one they share.`};
+    if (a%v===0 && b%v===0) return {ok:false,text:`${v} goes into both, but there's a bigger common factor. ${q.shown ? look : `List the factors of ${a} and ${b} and find the biggest one they share.`}`};
     if (a%v===0 || b%v===0) { const [y,n] = a%v===0 ? [a,b] : [b,a];
-      return {ok:false,text:`${v} goes into ${y}, but not into ${n}. A common factor has to go evenly into both. Try listing the factors of each number.`}; }
-    return {ok:false,text:`${v} doesn't go evenly into ${a} or ${b}. List the factors of each number, then find the biggest one they share.`};
+      return {ok:false,text:`${v} goes into ${y}, but not into ${n}. A common factor has to go evenly into both. ${q.shown ? look : 'Try listing the factors of each number.'}`}; }
+    return {ok:false,text:`${v} doesn't go evenly into ${a} or ${b}. ${q.shown ? look : 'List the factors of each number, then find the biggest one they share.'}`};
   }
   if (v === l) return {ok:true,text:`Correct! LCM(${a}, ${b}) = ${v}.`};
   const hi = Math.max(a,b), lo = Math.min(a,b);
