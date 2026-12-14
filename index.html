@@ -499,11 +499,13 @@ const TI = (() => {
   };
 })();
 // Single source of truth for percent complete (same formula the in-lesson bar uses)
-const prog = (m, cur, inPage=0) => { const t = m.flow.reduce((n,p)=>n+units(p),0), d = m.flow.reduce((n,p)=>n+(P[p] ? units(p) : p===cur ? inPage : 0),0); return Math.round(d/t*100); };
+// counts only what was really finished (whole pages, plus finished parts of a lesson page); Skip never counts
+const doneSteps = id => P[id+'_dn'] || (P[id+'_st'] ? [...Array(P[id+'_st']).keys()] : []);
+const prog = m => { const t = m.flow.reduce((n,p)=>n+units(p),0), d = m.flow.reduce((n,p)=>n+(P[p] ? units(p) : Math.min(doneSteps(p).length, units(p))),0); return Math.round(d/t*100); };
 const mini = (pct,label) => `<div class="track sm" role="progressbar" aria-label="${label}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${pct}"><div class="fill${pct===100?' full':''}" style="width:${pct}%"></div></div>`;
 function nextUp(){ for (const m of MODULES) { if (modLocked(m)) continue; const id = m.flow.find(p => !P[p] && unlocked(p)); if (id) return {m,id}; } return null; }
-function setBar(id, inPage){
-  const pct = prog(modOf(id), id, inPage);
+function setBar(id){
+  const pct = prog(modOf(id));
   document.getElementById('fill').style.width = pct+'%';
   document.getElementById('fill').classList.toggle('full', pct===100);
   document.getElementById('pct').textContent = pct+'%';
@@ -534,8 +536,8 @@ function home(){
     if (modLocked(m)) return `<div class="card locked" style="--c:${m.color}" role="group" aria-label="${m.title} (locked)">${ic}<div><h3>${m.title}</h3><p>${m.desc}</p><p class="st"><span>${IC.lock}Locked: ${m.unlock||'Finish the previous module to unlock.'}</span></p></div></div>`;
     const pct = prog(m), n = m.flow.filter(p=>P[p]).length, nid = m.flow.find(p => !P[p] && unlocked(p));
     const part = nid && (m.sections||[]).find(x => x.ids.includes(nid));
-    const st = pct===100 ? `<span class="good-t">${IC.check}Complete</span>` : `<span>${n ? `In progress &middot; ${n} of ${m.flow.length} lessons` : `Not started &middot; ${m.flow.length} lessons`}</span>`;
-    const up = nid ? `<a class="upnext" href="#/${m.id}/${nid}">${TI[PAGES[nid].icon]||IC.video}<span class="un-t"><span class="eyebrow">Up next</span>${part?`<b>${part.t}</b><small>${PAGES[nid].title}</small>`:`<b>${PAGES[nid].title}</b>`}</span><span class="un-go">${n?'Continue':'Start'} &rarr;</span></a>` : '';
+    const st = pct===100 ? `<span class="good-t">${IC.check}Complete</span>` : `<span>${n || pct ? `In progress &middot; ${n} of ${m.flow.length} lessons` : `Not started &middot; ${m.flow.length} lessons`}</span>`;
+    const up = nid ? `<a class="upnext" href="#/${m.id}/${nid}">${TI[PAGES[nid].icon]||IC.video}<span class="un-t"><span class="eyebrow">Up next</span>${part?`<b>${part.t}</b><small>${PAGES[nid].title}</small>`:`<b>${PAGES[nid].title}</b>`}</span><span class="un-go">${n || pct?'Continue':'Start'} &rarr;</span></a>` : '';
     return `<div class="card lk ${pct===100?'done':''}" style="--c:${m.color}">${ic}<div><h3><a href="#/${m.id}">${m.ttl||m.title}</a></h3><p>${m.desc}</p>${tps}${up}${mini(pct,m.short+' progress')}<p class="st">${st}<span>${pct}%</span></p></div></div>`;
   };
   const block = (t,body) => `<section class="sec"><h2>${t}</h2><div class="list">${body}</div></section>`;
@@ -620,14 +622,14 @@ function page(id){
 }
 // finishing a module: back home to see progress (Module 2 is unlocked there); after the last module, the post-quiz
 const afterMod = m => MODULES[MODULES.indexOf(m)+1] ? `<a class="btn go" href="#/">Back to home to see your progress &rarr;</a>` : `<a class="btn go" href="#/post">Take the Post-Quiz &rarr;</a>`;
-function nextLink(id){
+function nextLink(id, complete = true){   // complete=false: a part was skipped, so offer the way on without saying it's finished
   const m = modOf(id), n = m.flow[m.flow.indexOf(id)+1];
-  return `<p class="cdone" role="status">${IC.check}Lesson complete</p><br>` + (n ? `<a class="btn" href="#/${m.id}/${n}">Next: ${PAGES[n].title} &rarr;</a>` : afterMod(m) + ` <a class="btn alt" href="#/${m.id}">${m.short} overview</a>`);
+  return (complete ? `<p class="cdone" role="status">${IC.check}Lesson complete</p><br>` : '') + (n ? `<a class="btn" href="#/${m.id}/${n}">Next: ${PAGES[n].title} &rarr;</a>` : afterMod(m) + ` <a class="btn alt" href="#/${m.id}">${m.short} overview</a>`);
 }
 const SKIP = '<button class="alt" id="skip">Skip ›</button>';
 function skipTo(id){
   const m = modOf(id), n = m.flow[m.flow.indexOf(id)+1];
-  P[id] = 1; save(); location.hash = '#/' + m.id + (n ? '/' + n : '');
+  location.hash = '#/' + m.id + (n ? '/' + n : '');   // Skip only moves on; it doesn't mark anything finished
 }
 // ---------- video pages ----------
 function videoPage(id,pg){
@@ -636,8 +638,9 @@ function videoPage(id,pg){
     const s = pg.steps[i], last = i === pg.steps.length-1;
     const finish = () => {
       const box = app.querySelector('.actions');
-      P[id+'_st'] = Math.max(P[id+'_st'] || 0, i+1); save();          // remember how far through this page the learner got
-      if (last) { P[id] = 1; save(); setBar(id, i+1); box.innerHTML = nextLink(id); }
+      const dn = doneSteps(id); if (!dn.includes(i)) dn.push(i); P[id+'_dn'] = dn; delete P[id+'_st'];   // remember each part really finished
+      const all = dn.length >= pg.steps.length; if (all) P[id] = 1; save();
+      if (last) { setBar(id); box.innerHTML = nextLink(id, all); }
       else { setBar(id, i+1); box.innerHTML = `<button id="go">Continue</button>`; app.querySelector('#go').onclick = () => { i++; show(); }; }
     };
     const addSkip = () => { const box = app.querySelector('.actions'); box.insertAdjacentHTML('beforeend', ' ' + SKIP);
@@ -656,10 +659,10 @@ function videoPage(id,pg){
         app.querySelector('#cont').onclick = finish; };
     } else if (s.k === 'tiles') tiles(stage, finish, s); else game(stage, s.n, finish);
     // a step the learner already finished keeps its Continue / Next button, so going back never strands them
-    const reached = P[id] || (P[id+'_st'] || 0) > i;
+    const reached = P[id] || doneSteps(id).includes(i);
     if (reached) {
       const box = app.querySelector('.actions'); setBar(id, i+1);
-      if (last) box.innerHTML = nextLink(id);
+      if (last) box.innerHTML = nextLink(id, !!P[id]);
       else { box.innerHTML = `<button id="go">Continue</button>`; app.querySelector('#go').onclick = () => { i++; show(); }; }
     }
     else if (DEMO) addSkip();
