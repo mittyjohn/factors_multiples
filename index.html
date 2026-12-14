@@ -636,9 +636,12 @@ function videoPage(id,pg){
     const s = pg.steps[i], last = i === pg.steps.length-1;
     const finish = () => {
       const box = app.querySelector('.actions');
+      P[id+'_st'] = Math.max(P[id+'_st'] || 0, i+1); save();          // remember how far through this page the learner got
       if (last) { P[id] = 1; save(); setBar(id, i+1); box.innerHTML = nextLink(id); }
       else { setBar(id, i+1); box.innerHTML = `<button id="go">Continue</button>`; app.querySelector('#go').onclick = () => { i++; show(); }; }
     };
+    const addSkip = () => { const box = app.querySelector('.actions'); box.insertAdjacentHTML('beforeend', ' ' + SKIP);
+      app.querySelector('#skip').onclick = () => last ? skipTo(id) : (i++, show()); };
     app.classList.add("wide");
     app.innerHTML = `<div class="col"><div id="stage"></div><div class="actions"></div>${barHTML(id)}</div>`;
     setBar(id, i);
@@ -648,10 +651,18 @@ function videoPage(id,pg){
       const v = stage.querySelector('video');
       v.onended = finish;
       v.onerror = () => { stage.querySelector('#vm').innerHTML = `<span class="bad">Video not found: ${decodeURI(s.src)}</span>`;
-        app.querySelector('.actions').innerHTML = `<button class="alt" id="skip">Continue anyway</button>`;
-        app.querySelector('#skip').onclick = finish; };
+        if (reached) return;
+        app.querySelector('.actions').innerHTML = `<button class="alt" id="cont">Continue anyway</button>`;
+        app.querySelector('#cont').onclick = finish; };
     } else if (s.k === 'tiles') tiles(stage, finish, s); else game(stage, s.n, finish);
-    if (DEMO) { app.querySelector('.actions').innerHTML = SKIP; app.querySelector('#skip').onclick = () => last ? skipTo(id) : (i++, show()); }
+    // a step the learner already finished keeps its Continue / Next button, so going back never strands them
+    const reached = P[id] || (P[id+'_st'] || 0) > i;
+    if (reached) {
+      const box = app.querySelector('.actions'); setBar(id, i+1);
+      if (last) box.innerHTML = nextLink(id);
+      else { box.innerHTML = `<button id="go">Continue</button>`; app.querySelector('#go').onclick = () => { i++; show(); }; }
+    }
+    else if (DEMO) addSkip();
   };
   show();
 }
